@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeVerse — Learn Every Programming Language</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050810;
+  --bg2: #080d1a;
+  --card: #0d1525;
+  --card2: #111c2e;
+  --accent: #00d4ff;
+  --accent2: #7c3aed;
+  --accent3: #f59e0b;
+  --green: #10b981;
+  --pink: #ec4899;
+  --red: #ef4444;
+  --text: #e2e8f0;
+  --muted: #64748b;
+  --border: rgba(255,255,255,0.07);
+  --glow: 0 0 40px rgba(0,212,255,0.15);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior:smooth; }
+
+body {
+  font-family:'Plus Jakarta Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── Custom Cursor ── */
+#cursor {
+  width: 12px; height: 12px;
+  background: var(--accent);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 99999;
+  transition: transform 0.15s, opacity 0.15s;
+  mix-blend-mode: screen;
+}
+#cursor-ring {
+  width: 36px; height: 36px;
+  border: 1.5px solid rgba(0,212,255,0.5);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 99998;
+  transition: all 0.08s linear;
+}
+
+/* ── Canvas ── */
+#bg-canvas {
+  position: fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  z-index: 0;
+  opacity: 0.6;
+}
+
+/* ── Nav ── */
+nav {
+  position: fixed;
+  top:0; left:0; right:0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 48px;
+  background: rgba(5,8,16,0.8);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.02em;
+}
+.logo span { color: var(--accent3); -webkit-text-fill-color: var(--accent3); }
+.nav-links { display:flex; gap:32px; }
+.nav-links a {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: none;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--accent); }
+.nav-btn {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none;
+  color: #fff;
+  padding: 9px 22px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.nav-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,212,255,0.3); }
+
+/* ── Hero ── */
+#home {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 100px 24px 60px;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0,212,255,0.08);
+  border: 1px solid rgba(0,212,255,0.25);
+  padding: 6px 16px;
+  border-radius: 100px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 28px;
+  animation: fadeDown 0.8s ease both;
+}
+.badge-dot { width:6px; height:6px; background:var(--accent); border-radius:50%; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.4)} }
+
+.hero-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2.8rem, 7vw, 5.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: 24px;
+  animation: fadeDown 0.8s 0.1s ease both;
+}
+.hero-title .line1 { display:block; color: var(--text); }
+.hero-title .line2 {
+  display: block;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 50%, var(--pink) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-sub {
+  font-size: 1.1rem;
+  color: var(--muted);
+  max-width: 560px;
+  line-height: 1.7;
+  margin-bottom: 44px;
+  animation: fadeDown 0.8s 0.2s ease both;
+}
+
+.hero-btns {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  animation: fadeDown 0.8s 0.3s ease both;
+}
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, var(--accent), #0099cc);
+  color: #000;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 14px 32px;
+  border-radius: 12px;
+  border: none;
+  cursor: none;
+  transition: all 0.25s;
+  box-shadow: 0 0 30px rgba(0,212,255,0.3);
+}
+.btn-primary:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 12px 40px rgba(0,212,255,0.5); }
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 14px 32px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  cursor: none;
+  transition: all 0.25s;
+}
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+.hero-stats {
+  display: flex;
+  gap: 48px;
+  margin-top: 72px;
+  animation: fadeDown 0.8s 0.4s ease both;
+}
+.stat { text-align:center; }
+.stat-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top:4px; }
+
+@keyframes fadeDown {
+  from { opacity:0; transform: translateY(-20px); }
+  to { opacity:1; transform: translateY(0); }
+}
+
+/* ── Section Wrapper ── */
+.section {
+  position: relative;
+  z-index: 1;
+  padding: 80px 48px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.section-header {
+  text-align: center;
+  margin-bottom: 56px;
+}
+.section-tag {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin-bottom: 16px;
+}
+.section-sub { color: var(--muted); font-size: 1rem; max-width: 500px; margin: 0 auto; line-height:1.7; }
+
+/* ── Language Grid ── */
+#languages { background: transparent; }
+
+.lang-filter {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 40px;
+}
+.filter-btn {
+  padding: 7px 18px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: none;
+  transition: all 0.2s;
+}
+.filter-btn:hover, .filter-btn.active {
+  background: rgba(0,212,255,0.1);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.lang-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.lang-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  cursor: none;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+  animation: fadeUp 0.5s ease both;
+}
+.lang-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--card-accent, var(--accent)), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.lang-card:hover {
+  transform: translateY(-6px) scale(1.01);
+  border-color: var(--card-accent, var(--accent));
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 30px var(--card-glow, rgba(0,212,255,0.1));
+}
+.lang-card:hover::before { opacity: 1; }
+
+.lang-icon {
+  width: 52px; height: 52px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  margin-bottom: 16px;
+  background: var(--icon-bg, rgba(0,212,255,0.1));
+}
+.lang-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.lang-desc {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+.lang-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 100px;
+  background: rgba(255,255,255,0.05);
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+.lang-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.difficulty {
+  display: flex;
+  gap: 3px;
+}
+.dot { width:8px; height:8px; border-radius:50%; background: var(--border); }
+.dot.fill { background: var(--card-accent, var(--accent)); }
+.lessons-count { font-size: 0.75rem; color: var(--muted); }
+
+.start-btn {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--card-accent, rgba(0,212,255,0.3));
+  background: transparent;
+  color: var(--card-accent, var(--accent));
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: none;
+  transition: all 0.2s;
+  letter-spacing: 0.03em;
+}
+.start-btn:hover {
+  background: var(--card-accent, var(--accent));
+  color: #000;
+  box-shadow: 0 6px 20px var(--card-glow, rgba(0,212,255,0.3));
+}
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(30px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+/* ── LESSON MODAL ── */
+#lesson-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(10px);
+  overflow-y: auto;
+  padding: 40px 20px;
+}
+#lesson-modal.open { display: flex; align-items: flex-start; justify-content: center; animation: modalIn 0.3s ease; }
+@keyframes modalIn { from{opacity:0;transform:scale(0.95)} to{opacity:1;transform:scale(1)} }
+
+.modal-inner {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 1000px;
+  overflow: hidden;
+  box-shadow: 0 40px 120px rgba(0,0,0,0.8);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px 36px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+.modal-lang-info { display:flex; align-items:center; gap:16px; }
+.modal-icon { width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.5rem; }
+.modal-lang-name { font-family:'Syne',sans-serif; font-size:1.5rem; font-weight:800; }
+.modal-lang-sub { font-size:0.82rem; color:var(--muted); margin-top:2px; }
+.modal-close {
+  width:40px; height:40px;
+  border-radius:10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.2rem;
+  cursor: none;
+  transition: all 0.2s;
+  display:flex; align-items:center; justify-content:center;
+}
+.modal-close:hover { border-color:var(--red); color:var(--red); }
+
+.modal-body {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 600px;
+}
+.modal-sidebar {
+  border-right: 1px solid var(--border);
+  padding: 24px 0;
+  background: var(--card);
+}
+.sidebar-section {
+  padding: 0 20px;
+  margin-bottom: 28px;
+}
+.sidebar-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 12px;
+}
+.lesson-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: none;
+  transition: all 0.2s;
+  margin-bottom: 4px;
+}
+.lesson-item:hover, .lesson-item.active {
+  background: rgba(0,212,255,0.08);
+  color: var(--accent);
+}
+.lesson-item.active { border-left: 2px solid var(--accent); }
+.lesson-num {
+  width: 24px; height: 24px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.05);
+  display: flex; align-items:center; justify-content:center;
+  font-size: 0.7rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.lesson-item.active .lesson-num { background: var(--accent); color: #000; }
+.lesson-title-sm { font-size: 0.82rem; font-weight: 500; line-height:1.3; }
+
+.modal-content {
+  padding: 36px;
+  overflow-y: auto;
+  max-height: 700px;
+}
+.lesson-heading {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 800;
+  margin-bottom: 10px;
+  letter-spacing: -0.02em;
+}
+.lesson-intro {
+  font-size: 0.95rem;
+  color: var(--muted);
+  line-height: 1.75;
+  margin-bottom: 28px;
+  border-left: 3px solid var(--accent);
+  padding-left: 16px;
+}
+
+.content-block { margin-bottom: 28px; }
+.content-block h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+  color: var(--accent);
+}
+.content-block p {
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.8;
+  margin-bottom: 10px;
+}
+
+.code-block {
+  background: #0a0f1e;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 16px 0;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: rgba(255,255,255,0.03);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.code-lang-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.copy-btn {
+  font-size: 0.72rem;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  cursor: none;
+  font-family: inherit;
+  transition: color 0.2s;
+}
+.copy-btn:hover { color: var(--accent); }
+.code-content {
+  padding: 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: #a8b4c8;
+  overflow-x: auto;
+  white-space: pre;
+}
+.kw { color: #7c3aed; }
+.fn { color: #00d4ff; }
+.str { color: #10b981; }
+.num { color: #f59e0b; }
+.cm { color: #4a5568; font-style: italic; }
+.tp { color: #ec4899; }
+
+.quiz-box {
+  background: rgba(0,212,255,0.04);
+  border: 1px solid rgba(0,212,255,0.15);
+  border-radius: 14px;
+  padding: 24px;
+  margin-top: 28px;
+}
+.quiz-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.quiz-title::before { content:'🧠'; }
+.quiz-q { font-size: 0.9rem; margin-bottom: 14px; line-height:1.6; }
+.quiz-options { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.quiz-opt {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.82rem;
+  cursor: none;
+  transition: all 0.2s;
+  text-align: left;
+}
+.quiz-opt:hover { border-color: var(--accent); color: var(--accent); }
+.quiz-opt.correct { border-color: var(--green); background: rgba(16,185,129,0.1); color: var(--green); }
+.quiz-opt.wrong { border-color: var(--red); background: rgba(239,68,68,0.1); color: var(--red); }
+
+.nav-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+.nav-lesson-btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: none;
+  transition: all 0.2s;
+}
+.nav-lesson-btn:hover { border-color: var(--accent); color: var(--accent); }
+.nav-lesson-btn.primary { background: var(--accent); color: #000; border-color: var(--accent); }
+.nav-lesson-btn.primary:hover { box-shadow: 0 8px 24px rgba(0,212,255,0.4); }
+
+/* ── Progress Bar ── */
+.progress-bar-wrap { padding: 0 36px 8px; }
+.progress-track {
+  height: 4px;
+  background: rgba(255,255,255,0.07);
+  border-radius: 100px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 100px;
+  transition: width 0.4s ease;
+}
+.progress-text { font-size: 0.75rem; color: var(--muted); text-align:right; margin-top:6px; }
+
+/* ── Features ── */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px,1fr));
+  gap: 20px;
+}
+.feature-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  transition: all 0.3s;
+}
+.feature-card:hover { border-color: rgba(0,212,255,0.3); transform: translateY(-4px); }
+.feat-icon { font-size: 2rem; margin-bottom: 16px; }
+.feat-title { font-family:'Syne',sans-serif; font-size:1.1rem; font-weight:700; margin-bottom:10px; }
+.feat-desc { font-size:0.85rem; color:var(--muted); line-height:1.7; }
+
+/* ── Roadmap ── */
+.roadmap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.road-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+}
+.road-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 10px;
+  letter-spacing: 0.1em;
+}
+.road-title { font-family:'Syne',sans-serif; font-size:1.1rem; font-weight:700; margin-bottom:8px; }
+.road-desc { font-size:0.85rem; color:var(--muted); line-height:1.7; }
+
+/* ── Footer ── */
+footer {
+  position: relative;
+  z-index: 1;
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  padding: 48px;
+  text-align: center;
+}
+.footer-logo { font-family:'Syne',sans-serif; font-size:1.8rem; font-weight:800; background:linear-gradient(135deg,var(--accent),var(--accent2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:12px; }
+.footer-sub { font-size:0.85rem; color:var(--muted); margin-bottom:28px; }
+.footer-links { display:flex; gap:24px; justify-content:center; margin-bottom:28px; }
+.footer-links a { font-size:0.82rem; color:var(--muted); text-decoration:none; transition:color 0.2s; }
+.footer-links a:hover { color:var(--accent); }
+.footer-copy { font-size:0.75rem; color:var(--muted); }
+
+/* ── Divider ── */
+.divider {
+  position: relative;
+  z-index:1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+  margin: 0 48px;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 32px;
+  right: 32px;
+  background: var(--green);
+  color: #000;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  z-index: 99999;
+  animation: toastIn 0.3s ease;
+  pointer-events: none;
+}
+@keyframes toastIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+@media (max-width:768px) {
+  nav { padding: 16px 20px; }
+  .nav-links { display:none; }
+  .section { padding: 60px 20px; }
+  .hero-stats { gap:24px; }
+  .modal-body { grid-template-columns:1fr; }
+  .modal-sidebar { display:none; }
+  .roadmap { grid-template-columns:1fr; }
+  .quiz-options { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Code<span>Verse</span></div>
+  <div class="nav-links">
+    <a href="#home">Home</a>
+    <a href="#languages">Languages</a>
+    <a href="#features">Features</a>
+    <a href="#roadmap">Roadmap</a>
+  </div>
+  <button class="nav-btn" onclick="scrollToLangs()">Explore Languages</button>
+</nav>
+
+<!-- HERO -->
+<section id="home">
+  <div class="hero-badge"><span class="badge-dot"></span> A to Z Programming — All In One Place</div>
+  <h1 class="hero-title">
+    <span class="line1">Master Every</span>
+    <span class="line2">Programming Language</span>
+  </h1>
+  <p class="hero-sub">From Python to Assembly, JavaScript to Rust — learn any language with interactive lessons, real code examples, and instant quizzes.</p>
+  <div class="hero-btns">
+    <button class="btn-primary" onclick="scrollToLangs()">🚀 Start Learning</button>
+    <button class="btn-secondary" onclick="scrollToFeatures()">✦ See Features</button>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">30+</div><div class="stat-label">Languages</div></div>
+    <div class="stat"><div class="stat-num">500+</div><div class="stat-label">Lessons</div></div>
+    <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Free</div></div>
+    <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Practice</div></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- LANGUAGES -->
+<section id="languages">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-tag">✦ All Languages</div>
+      <h2 class="section-title">Pick Your Language,<br>Start Your Journey</h2>
+      <p class="section-sub">Structured from beginner to advanced — every concept explained with real code.</p>
+    </div>
+
+    <div class="lang-filter">
+      <button class="filter-btn active" onclick="filterLangs('all',this)">All</button>
+      <button class="filter-btn" onclick="filterLangs('web',this)">Web</button>
+      <button class="filter-btn" onclick="filterLangs('system',this)">Systems</button>
+      <button class="filter-btn" onclick="filterLangs('data',this)">Data / AI</button>
+      <button class="filter-btn" onclick="filterLangs('mobile',this)">Mobile</button>
+      <button class="filter-btn" onclick="filterLangs('scripting',this)">Scripting</button>
+      <button class="filter-btn" onclick="filterLangs('functional',this)">Functional</button>
+    </div>
+
+    <div class="lang-grid" id="lang-grid"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-tag">✦ Why CodeVerse</div>
+      <h2 class="section-title">Built For Real Learning</h2>
+      <p class="section-sub">Every feature is designed to take you from zero to production-ready developer.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card"><div class="feat-icon">⚡</div><div class="feat-title">Interactive Lessons</div><div class="feat-desc">Step-by-step lessons with highlighted syntax, real examples, and instant explanations — learn by doing, not reading walls of text.</div></div>
+      <div class="feature-card"><div class="feat-icon">🧠</div><div class="feat-title">Built-In Quizzes</div><div class="feat-desc">Test your knowledge at the end of every lesson with smart quizzes. Instant feedback tells you what to review.</div></div>
+      <div class="feature-card"><div class="feat-icon">🎯</div><div class="feat-title">Structured Roadmaps</div><div class="feat-desc">Every language has a clear learning path — from basics to advanced topics — so you always know what to learn next.</div></div>
+      <div class="feature-card"><div class="feat-icon">💻</div><div class="feat-title">Code Examples</div><div class="feat-desc">Every concept shown with runnable code. Copy any example and try it in your own editor in seconds.</div></div>
+      <div class="feature-card"><div class="feat-icon">📊</div><div class="feat-title">Progress Tracking</div><div class="feat-desc">See exactly how far you've come in each language. Completion bars keep you motivated to finish every course.</div></div>
+      <div class="feature-card"><div class="feat-icon">🌐</div><div class="feat-title">30+ Languages</div><div class="feat-desc">Web, systems, data science, mobile, scripting, functional — we cover every major and niche programming language.</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ROADMAP -->
+<section id="roadmap">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-tag">✦ Learning Path</div>
+      <h2 class="section-title">Your Journey, Step by Step</h2>
+      <p class="section-sub">A proven path to go from complete beginner to confident programmer.</p>
+    </div>
+    <div class="roadmap">
+      <div class="road-card"><div class="road-num">01 — FOUNDATION</div><div class="road-title">Programming Fundamentals</div><div class="road-desc">Variables, data types, control flow, functions, and loops. The universal concepts that apply to every language.</div></div>
+      <div class="road-card"><div class="road-num">02 — BEGINNER</div><div class="road-title">Pick Your First Language</div><div class="road-desc">Start with Python or JavaScript — the most beginner-friendly languages with the largest job markets and communities.</div></div>
+      <div class="road-card"><div class="road-num">03 — INTERMEDIATE</div><div class="road-title">Data Structures & OOP</div><div class="road-desc">Arrays, lists, objects, classes, inheritance, and patterns. The building blocks of real-world software.</div></div>
+      <div class="road-card"><div class="road-num">04 — ADVANCED</div><div class="road-title">Systems & Specialization</div><div class="road-desc">Go deep with C/C++/Rust for performance, or specialize in web, mobile, or AI/ML engineering.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">CodeVerse</div>
+  <p class="footer-sub">The universe of programming languages — in one place.</p>
+  <div class="footer-links">
+    <a href="#home">Home</a>
+    <a href="#languages">Languages</a>
+    <a href="#features">Features</a>
+    <a href="#roadmap">Roadmap</a>
+  </div>
+  <p class="footer-copy">© 2025 CodeVerse · Built for learners everywhere · All lessons free forever</p>
+</footer>
+
+<!-- LESSON MODAL -->
+<div id="lesson-modal">
+  <div class="modal-inner">
+    <div class="modal-header">
+      <div class="modal-lang-info">
+        <div class="modal-icon" id="modal-icon"></div>
+        <div>
+          <div class="modal-lang-name" id="modal-lang-name"></div>
+          <div class="modal-lang-sub" id="modal-lang-sub"></div>
+        </div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      <div class="progress-text" id="progress-text">Lesson 1 of 1</div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-sidebar" id="modal-sidebar"></div>
+      <div class="modal-content" id="modal-content"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Cursor ──
+const cur = document.getElementById('cursor');
+const curR = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{ mx=e.clientX; my=e.clientY; cur.style.left=(mx-6)+'px'; cur.style.top=(my-6)+'px'; });
+(function loop(){ rx+=(mx-rx)*0.12; ry+=(my-ry)*0.12; curR.style.left=(rx-18)+'px'; curR.style.top=(ry-18)+'px'; requestAnimationFrame(loop); })();
+
+// ── Background Canvas ──
+const canvas=document.getElementById('bg-canvas');
+const ctx=canvas.getContext('2d');
+let W,H,particles=[];
+function resize(){ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; }
+resize(); window.addEventListener('resize',resize);
+
+class Particle {
+  constructor(){ this.reset(); }
+  reset(){
+    this.x=Math.random()*W; this.y=Math.random()*H;
+    this.vx=(Math.random()-0.5)*0.3; this.vy=(Math.random()-0.5)*0.3;
+    this.r=Math.random()*1.5+0.3;
+    this.a=Math.random()*0.4+0.1;
+    this.c=Math.random()<0.5?'0,212,255':'124,58,237';
+  }
+  update(){ this.x+=this.vx; this.y+=this.vy; if(this.x<0||this.x>W||this.y<0||this.y>H)this.reset(); }
+  draw(){ ctx.beginPath(); ctx.arc(this.x,this.y,this.r,0,Math.PI*2); ctx.fillStyle=`rgba(${this.c},${this.a})`; ctx.fill(); }
+}
+for(let i=0;i<120;i++) particles.push(new Particle());
+
+function drawLines(){
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const dx=particles[i].x-particles[j].x, dy=particles[i].y-particles[j].y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d<100){ ctx.beginPath(); ctx.moveTo(particles[i].x,particles[i].y); ctx.lineTo(particles[j].x,particles[j].y); ctx.strokeStyle=`rgba(0,212,255,${(1-d/100)*0.07})`; ctx.lineWidth=0.5; ctx.stroke(); }
+    }
+  }
+}
+
+(function animBg(){
+  ctx.clearRect(0,0,W,H);
+  particles.forEach(p=>{ p.update(); p.draw(); });
+  drawLines();
+  requestAnimationFrame(animBg);
+})();
+
+// ── LANGUAGE DATA ──
+const LANGUAGES = [
+  { id:'python', name:'Python', icon:'🐍', cat:'data', color:'#3b82f6', glow:'rgba(59,130,246,0.15)',
+    desc:'The world\'s most popular language for AI, data science, automation, and web backends.',
+    tags:['Beginner Friendly','AI/ML','Web','Scripting'], difficulty:1, lessons:12,
+    sub:'Interpreted · Dynamic · Multi-paradigm',
+    curriculum:[
+      { title:'Introduction to Python', content: buildLesson('python','intro') },
+      { title:'Variables & Data Types', content: buildLesson('python','variables') },
+      { title:'Control Flow', content: buildLesson('python','control') },
+      { title:'Functions', content: buildLesson('python','functions') },
+      { title:'Lists & Dicts', content: buildLesson('python','collections') },
+      { title:'OOP Basics', content: buildLesson('python','oop') },
+      { title:'File I/O', content: buildLesson('python','files') },
+      { title:'Error Handling', content: buildLesson('python','errors') },
+    ]
+  },
+  { id:'javascript', name:'JavaScript', icon:'⚡', cat:'web', color:'#f59e0b', glow:'rgba(245,158,11,0.15)',
+    desc:'The language of the web. Runs in every browser and powers front-end, back-end, and mobile apps.',
+    tags:['Web','Frontend','Backend','Node.js'], difficulty:1, lessons:14,
+    sub:'Interpreted · Prototype-based · Event-driven',
+    curriculum:[
+      { title:'Intro to JavaScript', content: buildLesson('javascript','intro') },
+      { title:'Variables & Types', content: buildLesson('javascript','variables') },
+      { title:'Functions & Scope', content: buildLesson('javascript','functions') },
+      { title:'DOM Manipulation', content: buildLesson('javascript','dom') },
+      { title:'Arrays & Objects', content: buildLesson('javascript','collections') },
+      { title:'Async / Promises', content: buildLesson('javascript','async') },
+      { title:'ES6+ Features', content: buildLesson('javascript','es6') },
+      { title:'Error Handling', content: buildLesson('javascript','errors') },
+    ]
+  },
+  { id:'typescript', name:'TypeScript', icon:'🔷', cat:'web', color:'#3b82f6', glow:'rgba(59,130,246,0.15)',
+    desc:'JavaScript with types. Catch errors at compile time and write more maintainable large-scale apps.',
+    tags:['Typed JS','Web','Angular','React'], difficulty:2, lessons:10,
+    sub:'Compiled · Strongly Typed · Superset of JS',
+    curriculum:[
+      { title:'Why TypeScript?', content: buildLesson('typescript','intro') },
+      { title:'Types & Interfaces', content: buildLesson('typescript','types') },
+      { title:'Functions & Generics', content: buildLesson('typescript','functions') },
+      { title:'Classes & OOP', content: buildLesson('typescript','oop') },
+      { title:'Modules & Namespaces', content: buildLesson('typescript','modules') },
+    ]
+  },
+  { id:'c', name:'C', icon:'⚙️', cat:'system', color:'#94a3b8', glow:'rgba(148,163,184,0.15)',
+    desc:'The foundation of modern computing. Learn memory management and how computers really work.',
+    tags:['Systems','Embedded','OS','Performance'], difficulty:3, lessons:12,
+    sub:'Compiled · Procedural · Manual Memory',
+    curriculum:[
+      { title:'C Fundamentals', content: buildLesson('c','intro') },
+      { title:'Pointers & Memory', content: buildLesson('c','pointers') },
+      { title:'Arrays & Strings', content: buildLesson('c','arrays') },
+      { title:'Structs & Unions', content: buildLesson('c','structs') },
+      { title:'File I/O', content: buildLesson('c','files') },
+    ]
+  },
+  { id:'cpp', name:'C++', icon:'🔩', cat:'system', color:'#6366f1', glow:'rgba(99,102,241,0.15)',
+    desc:'C with objects. Powers game engines, browsers, databases, and any software needing raw speed.',
+    tags:['Systems','Games','Performance','OOP'], difficulty:3, lessons:14,
+    sub:'Compiled · Multi-paradigm · High Performance',
+    curriculum:[
+      { title:'C++ Foundations', content: buildLesson('cpp','intro') },
+      { title:'Classes & Objects', content: buildLesson('cpp','classes') },
+      { title:'Templates', content: buildLesson('cpp','templates') },
+      { title:'STL Containers', content: buildLesson('cpp','stl') },
+      { title:'Smart Pointers', content: buildLesson('cpp','pointers') },
+    ]
+  },
+  { id:'rust', name:'Rust', icon:'🦀', cat:'system', color:'#f97316', glow:'rgba(249,115,22,0.15)',
+    desc:'Memory safety without garbage collection. The most loved language — blazingly fast and safe.',
+    tags:['Systems','Safety','WebAssembly','Concurrent'], difficulty:4, lessons:12,
+    sub:'Compiled · Ownership System · No GC',
+    curriculum:[
+      { title:'Why Rust?', content: buildLesson('rust','intro') },
+      { title:'Ownership & Borrowing', content: buildLesson('rust','ownership') },
+      { title:'Structs & Enums', content: buildLesson('rust','structs') },
+      { title:'Traits & Generics', content: buildLesson('rust','traits') },
+      { title:'Error Handling', content: buildLesson('rust','errors') },
+    ]
+  },
+  { id:'java', name:'Java', icon:'☕', cat:'web', color:'#ef4444', glow:'rgba(239,68,68,0.15)',
+    desc:'Write once, run anywhere. Powers Android, enterprise systems, and large-scale back-end services.',
+    tags:['OOP','Android','Enterprise','Backend'], difficulty:2, lessons:14,
+    sub:'Compiled (JVM) · Strongly Typed · OOP',
+    curriculum:[
+      { title:'Java Foundations', content: buildLesson('java','intro') },
+      { title:'Classes & OOP', content: buildLesson('java','oop') },
+      { title:'Interfaces & Abstract', content: buildLesson('java','interfaces') },
+      { title:'Collections', content: buildLesson('java','collections') },
+      { title:'Threads & Concurrency', content: buildLesson('java','threads') },
+    ]
+  },
+  { id:'kotlin', name:'Kotlin', icon:'🎯', cat:'mobile', color:'#a855f7', glow:'rgba(168,85,247,0.15)',
+    desc:'Modern JVM language by JetBrains. The official language for Android development — concise and safe.',
+    tags:['Android','JVM','Concise','Null-Safe'], difficulty:2, lessons:10,
+    sub:'Compiled (JVM) · Null-Safe · Coroutines',
+    curriculum:[
+      { title:'Kotlin Basics', content: buildLesson('kotlin','intro') },
+      { title:'Data Classes', content: buildLesson('kotlin','dataclasses') },
+      { title:'Null Safety', content: buildLesson('kotlin','null') },
+      { title:'Coroutines', content: buildLesson('kotlin','coroutines') },
+      { title:'Extensions', content: buildLesson('kotlin','extensions') },
+    ]
+  },
+  { id:'swift', name:'Swift', icon:'🦅', cat:'mobile', color:'#f97316', glow:'rgba(249,115,22,0.15)',
+    desc:'Apple\'s powerful, safe language for iOS, macOS, watchOS, and tvOS development.',
+    tags:['iOS','macOS','Apple','SwiftUI'], difficulty:2, lessons:10,
+    sub:'Compiled · Type-Safe · Protocol-Oriented',
+    curriculum:[
+      { title:'Swift Fundamentals', content: buildLesson('swift','intro') },
+      { title:'Optionals', content: buildLesson('swift','optionals') },
+      { title:'Protocols', content: buildLesson('swift','protocols') },
+      { title:'SwiftUI Basics', content: buildLesson('swift','swiftui') },
+      { title:'Closures', content: buildLesson('swift','closures') },
+    ]
+  },
+  { id:'go', name:'Go', icon:'🐹', cat:'system', color:'#00acd7', glow:'rgba(0,172,215,0.15)',
+    desc:'Google\'s language built for simplicity and scale. Perfect for cloud services and microservices.',
+    tags:['Cloud','Concurrency','Backend','Docker'], difficulty:2, lessons:10,
+    sub:'Compiled · Garbage Collected · Goroutines',
+    curriculum:[
+      { title:'Go Fundamentals', content: buildLesson('go','intro') },
+      { title:'Goroutines & Channels', content: buildLesson('go','goroutines') },
+      { title:'Structs & Methods', content: buildLesson('go','structs') },
+      { title:'Interfaces', content: buildLesson('go','interfaces') },
+      { title:'Error Handling', content: buildLesson('go','errors') },
+    ]
+  },
+  { id:'ruby', name:'Ruby', icon:'💎', cat:'scripting', color:'#ef4444', glow:'rgba(239,68,68,0.15)',
+    desc:'Optimized for programmer happiness. The language behind Ruby on Rails and elegant scripting.',
+    tags:['Web','Scripting','Rails','DSL'], difficulty:1, lessons:8,
+    sub:'Interpreted · Dynamic · Duck Typing',
+    curriculum:[
+      { title:'Ruby Basics', content: buildLesson('ruby','intro') },
+      { title:'Blocks & Procs', content: buildLesson('ruby','blocks') },
+      { title:'Classes & Modules', content: buildLesson('ruby','classes') },
+      { title:'Rails Intro', content: buildLesson('ruby','rails') },
+    ]
+  },
+  { id:'php', name:'PHP', icon:'🐘', cat:'web', color:'#7c3aed', glow:'rgba(124,58,237,0.15)',
+    desc:'Powers over 75% of the web including WordPress. Fast to learn, massive ecosystem.',
+    tags:['Web','WordPress','Backend','Server'], difficulty:1, lessons:10,
+    sub:'Interpreted · Dynamic · Server-side',
+    curriculum:[
+      { title:'PHP Basics', content: buildLesson('php','intro') },
+      { title:'Arrays & Functions', content: buildLesson('php','arrays') },
+      { title:'OOP in PHP', content: buildLesson('php','oop') },
+      { title:'MySQL & PDO', content: buildLesson('php','mysql') },
+    ]
+  },
+  { id:'csharp', name:'C#', icon:'💠', cat:'web', color:'#a855f7', glow:'rgba(168,85,247,0.15)',
+    desc:'Microsoft\'s versatile language for Windows apps, game development with Unity, and .NET web apps.',
+    tags:['Unity','.NET','Windows','Games'], difficulty:2, lessons:12,
+    sub:'Compiled · Strongly Typed · LINQ',
+    curriculum:[
+      { title:'C# Foundations', content: buildLesson('csharp','intro') },
+      { title:'LINQ', content: buildLesson('csharp','linq') },
+      { title:'Async/Await', content: buildLesson('csharp','async') },
+      { title:'Unity Basics', content: buildLesson('csharp','unity') },
+    ]
+  },
+  { id:'r', name:'R', icon:'📊', cat:'data', color:'#3b82f6', glow:'rgba(59,130,246,0.15)',
+    desc:'The language of statistics and data visualization. Essential for data science and bioinformatics.',
+    tags:['Data Science','Statistics','ML','Visualization'], difficulty:2, lessons:8,
+    sub:'Interpreted · Vectorized · Statistical',
+    curriculum:[
+      { title:'R Basics', content: buildLesson('r','intro') },
+      { title:'Data Frames', content: buildLesson('r','dataframes') },
+      { title:'ggplot2 Visualization', content: buildLesson('r','ggplot') },
+      { title:'Statistical Analysis', content: buildLesson('r','stats') },
+    ]
+  },
+  { id:'scala', name:'Scala', icon:'⚗️', cat:'functional', color:'#dc2626', glow:'rgba(220,38,38,0.15)',
+    desc:'Functional meets OOP on the JVM. Powers Apache Spark, big data, and distributed systems.',
+    tags:['Functional','JVM','Spark','Big Data'], difficulty:3, lessons:8,
+    sub:'Compiled (JVM) · Functional · Akka',
+    curriculum:[
+      { title:'Scala Basics', content: buildLesson('scala','intro') },
+      { title:'Case Classes', content: buildLesson('scala','case') },
+      { title:'Higher-Order Functions', content: buildLesson('scala','hof') },
+      { title:'Pattern Matching', content: buildLesson('scala','match') },
+    ]
+  },
+  { id:'haskell', name:'Haskell', icon:'λ', cat:'functional', color:'#8b5cf6', glow:'rgba(139,92,246,0.15)',
+    desc:'Pure functional programming. Mastering Haskell will transform how you think about every language.',
+    tags:['Pure FP','Type Theory','Lazy','Category Theory'], difficulty:5, lessons:8,
+    sub:'Compiled · Pure Functional · Lazy Evaluation',
+    curriculum:[
+      { title:'Haskell Thinking', content: buildLesson('haskell','intro') },
+      { title:'Types & Typeclasses', content: buildLesson('haskell','types') },
+      { title:'Monads', content: buildLesson('haskell','monads') },
+      { title:'IO & Effects', content: buildLesson('haskell','io') },
+    ]
+  },
+  { id:'lua', name:'Lua', icon:'🌙', cat:'scripting', color:'#6366f1', glow:'rgba(99,102,241,0.15)',
+    desc:'Lightweight scripting embedded in games (Roblox, World of Warcraft) and applications.',
+    tags:['Embedded','Games','Scripting','Lightweight'], difficulty:1, lessons:6,
+    sub:'Interpreted · Lightweight · Embeddable',
+    curriculum:[
+      { title:'Lua Basics', content: buildLesson('lua','intro') },
+      { title:'Tables', content: buildLesson('lua','tables') },
+      { title:'Metatables & OOP', content: buildLesson('lua','meta') },
+    ]
+  },
+  { id:'bash', name:'Bash', icon:'🖥️', cat:'scripting', color:'#10b981', glow:'rgba(16,185,129,0.15)',
+    desc:'The Unix shell scripting language. Automate tasks, manage servers, and chain programs together.',
+    tags:['Linux','Automation','DevOps','Shell'], difficulty:2, lessons:8,
+    sub:'Interpreted · Shell · Unix',
+    curriculum:[
+      { title:'Shell Scripting Basics', content: buildLesson('bash','intro') },
+      { title:'Variables & Args', content: buildLesson('bash','vars') },
+      { title:'Control Flow', content: buildLesson('bash','control') },
+      { title:'Text Processing', content: buildLesson('bash','text') },
+    ]
+  },
+  { id:'sql', name:'SQL', icon:'🗄️', cat:'data', color:'#f59e0b', glow:'rgba(245,158,11,0.15)',
+    desc:'The universal language for databases. Query, manipulate, and manage structured data at any scale.',
+    tags:['Database','Queries','MySQL','PostgreSQL'], difficulty:1, lessons:10,
+    sub:'Declarative · Relational · ANSI Standard',
+    curriculum:[
+      { title:'SQL Fundamentals', content: buildLesson('sql','intro') },
+      { title:'SELECT & Filtering', content: buildLesson('sql','select') },
+      { title:'JOINs', content: buildLesson('sql','joins') },
+      { title:'Aggregations', content: buildLesson('sql','agg') },
+      { title:'Subqueries', content: buildLesson('sql','subquery') },
+    ]
+  },
+  { id:'dart', name:'Dart', icon:'🎯', cat:'mobile', color:'#00acd7', glow:'rgba(0,172,215,0.15)',
+    desc:'Google\'s client-optimized language powering Flutter — build beautiful apps for any platform.',
+    tags:['Flutter','Mobile','Cross-platform','Google'], difficulty:2, lessons:8,
+    sub:'Compiled/JIT · Strongly Typed · Flutter',
+    curriculum:[
+      { title:'Dart Basics', content: buildLesson('dart','intro') },
+      { title:'Null Safety', content: buildLesson('dart','null') },
+      { title:'Flutter Widgets', content: buildLesson('dart','flutter') },
+      { title:'Async in Dart', content: buildLesson('dart','async') },
+    ]
+  },
+  { id:'elixir', name:'Elixir', icon:'💜', cat:'functional', color:'#7c3aed', glow:'rgba(124,58,237,0.15)',
+    desc:'Functional language on the BEAM VM. Built for fault-tolerant, massively concurrent systems.',
+    tags:['Functional','Phoenix','Concurrent','Fault-Tolerant'], difficulty:3, lessons:8,
+    sub:'Interpreted (BEAM) · Functional · OTP',
+    curriculum:[
+      { title:'Elixir Fundamentals', content: buildLesson('elixir','intro') },
+      { title:'Pattern Matching', content: buildLesson('elixir','match') },
+      { title:'Processes & OTP', content: buildLesson('elixir','otp') },
+      { title:'Phoenix Framework', content: buildLesson('elixir','phoenix') },
+    ]
+  },
+  { id:'perl', name:'Perl', icon:'🦜', cat:'scripting', color:'#6366f1', glow:'rgba(99,102,241,0.15)',
+    desc:'The Swiss Army knife of scripting. Legendary for text processing and regex power.',
+    tags:['Scripting','Regex','Bioinformatics','Text'], difficulty:2, lessons:6,
+    sub:'Interpreted · Dynamic · CPAN',
+    curriculum:[
+      { title:'Perl Basics', content: buildLesson('perl','intro') },
+      { title:'Regex in Perl', content: buildLesson('perl','regex') },
+      { title:'File & Text Processing', content: buildLesson('perl','files') },
+    ]
+  },
+  { id:'assembly', name:'Assembly', icon:'🔬', cat:'system', color:'#94a3b8', glow:'rgba(148,163,184,0.15)',
+    desc:'The lowest level above machine code. Understand exactly what your CPU does, instruction by instruction.',
+    tags:['x86','Low-Level','OS Dev','Embedded'], difficulty:5, lessons:6,
+    sub:'Assembled · Register-based · CPU Specific',
+    curriculum:[
+      { title:'What is Assembly?', content: buildLesson('assembly','intro') },
+      { title:'Registers & Memory', content: buildLesson('assembly','registers') },
+      { title:'Instructions & Flags', content: buildLesson('assembly','instructions') },
+    ]
+  },
+  { id:'html', name:'HTML', icon:'🌐', cat:'web', color:'#f97316', glow:'rgba(249,115,22,0.15)',
+    desc:'The skeleton of every webpage. Learn to structure content semantically for the modern web.',
+    tags:['Web','Frontend','Semantic','Accessibility'], difficulty:1, lessons:8,
+    sub:'Markup Language · Declarative · Browser',
+    curriculum:[
+      { title:'HTML Fundamentals', content: buildLesson('html','intro') },
+      { title:'Semantic HTML', content: buildLesson('html','semantic') },
+      { title:'Forms & Inputs', content: buildLesson('html','forms') },
+      { title:'HTML5 APIs', content: buildLesson('html','api') },
+    ]
+  },
+  { id:'css', name:'CSS', icon:'🎨', cat:'web', color:'#3b82f6', glow:'rgba(59,130,246,0.15)',
+    desc:'Style the web. From layouts to animations, CSS controls how every web page looks and feels.',
+    tags:['Web','Design','Animations','Grid/Flex'], difficulty:1, lessons:10,
+    sub:'Stylesheet Language · Cascade · Visual Design',
+    curriculum:[
+      { title:'CSS Basics', content: buildLesson('css','intro') },
+      { title:'Flexbox', content: buildLesson('css','flexbox') },
+      { title:'CSS Grid', content: buildLesson('css','grid') },
+      { title:'Animations', content: buildLesson('css','animations') },
+      { title:'CSS Variables', content: buildLesson('css','variables') },
+    ]
+  },
+  { id:'julia', name:'Julia', icon:'🔷', cat:'data', color:'#9333ea', glow:'rgba(147,51,234,0.15)',
+    desc:'High-performance scientific computing. As easy as Python, as fast as C — built for mathematics.',
+    tags:['Scientific','High Performance','Numerical','ML'], difficulty:3, lessons:6,
+    sub:'JIT Compiled · Dynamic · Multiple Dispatch',
+    curriculum:[
+      { title:'Julia Intro', content: buildLesson('julia','intro') },
+      { title:'Types & Dispatch', content: buildLesson('julia','types') },
+      { title:'Linear Algebra', content: buildLesson('julia','linalg') },
+    ]
+  },
+  { id:'matlab', name:'MATLAB', icon:'📐', cat:'data', color:'#f59e0b', glow:'rgba(245,158,11,0.15)',
+    desc:'The language of engineers. Numerical computing, signal processing, and control systems.',
+    tags:['Engineering','Numerical','Signal Processing','Scientific'], difficulty:2, lessons:6,
+    sub:'Interpreted · Matrix-based · Simulink',
+    curriculum:[
+      { title:'MATLAB Basics', content: buildLesson('matlab','intro') },
+      { title:'Matrices & Linear Algebra', content: buildLesson('matlab','matrices') },
+      { title:'Plotting & Visualization', content: buildLesson('matlab','plots') },
+    ]
+  },
+  { id:'clojure', name:'Clojure', icon:'(λ)', cat:'functional', color:'#10b981', glow:'rgba(16,185,129,0.15)',
+    desc:'A modern Lisp on the JVM. Immutable data and functional purity for robust concurrent programs.',
+    tags:['Lisp','Functional','JVM','Immutable'], difficulty:4, lessons:6,
+    sub:'Interpreted (JVM) · Lisp · Persistent Data',
+    curriculum:[
+      { title:'Clojure Intro', content: buildLesson('clojure','intro') },
+      { title:'Persistent Data Structures', content: buildLesson('clojure','data') },
+      { title:'Macros', content: buildLesson('clojure','macros') },
+    ]
+  },
+  { id:'fsharp', name:'F#', icon:'🔵', cat:'functional', color:'#3b82f6', glow:'rgba(59,130,246,0.15)',
+    desc:'Functional-first language on .NET. Concise, expressive, and great for domain modeling.',
+    tags:['Functional','.NET','Data Science','Type-safe'], difficulty:3, lessons:6,
+    sub:'Compiled (.NET) · Functional-first · Type Inference',
+    curriculum:[
+      { title:'F# Fundamentals', content: buildLesson('fsharp','intro') },
+      { title:'Discriminated Unions', content: buildLesson('fsharp','du') },
+      { title:'Computation Expressions', content: buildLesson('fsharp','ce') },
+    ]
+  },
+];
+
+// ── Lesson Content Generator ──
+function buildLesson(lang, topic) {
+  const LESSONS = {
+    python: {
+      intro: {
+        heading:'Introduction to Python',
+        intro:'Python is an interpreted, high-level programming language famous for its clean, readable syntax. Created by Guido van Rossum in 1991, it now powers Google, Instagram, YouTube, NASA and the entire AI/ML ecosystem.',
+        blocks:[
+          { h:'Why Learn Python?', p:'Python is consistently ranked the #1 most popular programming language. It is used in web development (Django, Flask), data science (NumPy, Pandas), machine learning (TensorFlow, PyTorch), automation, scripting, and finance.' },
+          { h:'Your First Program', code: `<span class="cm"># This is your first Python program</span>\n<span class="fn">print</span>(<span class="str">"Hello, World!"</span>)\n\n<span class="cm"># Python uses indentation instead of braces</span>\n<span class="kw">name</span> = <span class="str">"CodeVerse"</span>\n<span class="fn">print</span>(<span class="str">f"Welcome to {name}!"</span>)`, lang:'python' },
+          { h:'Python\'s Design Philosophy', p:'Python follows PEP 8 — the style guide that promotes readable code. The Zen of Python (import this) contains 19 aphorisms including "Beautiful is better than ugly" and "Readability counts".' },
+        ],
+        quiz:{ q:'What character do Python comments start with?', opts:['// double slash','# hash','/* block */','-- double dash'], ans:1 }
+      },
+      variables: {
+        heading:'Variables & Data Types',
+        intro:'In Python, variables are dynamically typed — you never declare the type explicitly. Python figures it out at runtime.',
+        blocks:[
+          { h:'Basic Data Types', p:'Python has four fundamental types: int (integers), float (decimals), str (text), and bool (True/False). Everything in Python is an object, including these primitives.' },
+          { h:'Variable Assignment', code:`<span class="cm"># Integers</span>\n<span class="kw">age</span> = <span class="num">25</span>\n<span class="kw">year</span> = <span class="num">2025</span>\n\n<span class="cm"># Floats</span>\n<span class="kw">pi</span> = <span class="num">3.14159</span>\n<span class="kw">price</span> = <span class="num">9.99</span>\n\n<span class="cm"># Strings</span>\n<span class="kw">name</span> = <span class="str">"Alice"</span>\n<span class="kw">greeting</span> = <span class="str">f"Hello, {name}!"</span>  <span class="cm"># f-string</span>\n\n<span class="cm"># Booleans</span>\n<span class="kw">is_active</span> = <span class="kw">True</span>\n<span class="kw">is_empty</span> = <span class="kw">False</span>\n\n<span class="cm"># Check type</span>\n<span class="fn">print</span>(<span class="fn">type</span>(age))    <span class="cm"># &lt;class 'int'&gt;</span>`, lang:'python' },
+          { h:'Type Conversion', p:'Python provides built-in functions like int(), float(), str() to convert between types. This is called "casting". Python never auto-converts types to prevent bugs.' },
+        ],
+        quiz:{ q:'What does type("hello") return in Python?', opts:["<class 'str'>",'String',"<type 'text'>",'str_type'], ans:0 }
+      },
+      control: {
+        heading:'Control Flow in Python',
+        intro:'Control flow determines the order in which code executes. Python uses if/elif/else for decisions and for/while for loops — all with mandatory indentation.',
+        blocks:[
+          { h:'If / Elif / Else', code:`<span class="kw">score</span> = <span class="num">85</span>\n\n<span class="kw">if</span> score >= <span class="num">90</span>:\n    <span class="fn">print</span>(<span class="str">"Grade: A"</span>)\n<span class="kw">elif</span> score >= <span class="num">80</span>:\n    <span class="fn">print</span>(<span class="str">"Grade: B"</span>)  <span class="cm"># This runs</span>\n<span class="kw">elif</span> score >= <span class="num">70</span>:\n    <span class="fn">print</span>(<span class="str">"Grade: C"</span>)\n<span class="kw">else</span>:\n    <span class="fn">print</span>(<span class="str">"Grade: F"</span>)`, lang:'python' },
+          { h:'For Loops', code:`<span class="cm"># Loop over a list</span>\n<span class="kw">fruits</span> = [<span class="str">"apple"</span>, <span class="str">"banana"</span>, <span class="str">"cherry"</span>]\n<span class="kw">for</span> fruit <span class="kw">in</span> fruits:\n    <span class="fn">print</span>(fruit)\n\n<span class="cm"># Loop with range</span>\n<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">5</span>):  <span class="cm"># 0,1,2,3,4</span>\n    <span class="fn">print</span>(i)\n\n<span class="cm"># While loop</span>\n<span class="kw">count</span> = <span class="num">0</span>\n<span class="kw">while</span> count < <span class="num">3</span>:\n    <span class="fn">print</span>(count)\n    count += <span class="num">1</span>`, lang:'python' },
+        ],
+        quiz:{ q:'What keyword is used for "else if" in Python?', opts:['elseif','elsif','elif','else if'], ans:2 }
+      },
+      functions: {
+        heading:'Functions in Python',
+        intro:'Functions are reusable blocks of code. In Python, you define them with "def" and they can return values, accept arguments, and even return multiple values.',
+        blocks:[
+          { h:'Defining Functions', code:`<span class="cm"># Basic function</span>\n<span class="kw">def</span> <span class="fn">greet</span>(name):\n    <span class="kw">return</span> <span class="str">f"Hello, {name}!"</span>\n\n<span class="fn">print</span>(<span class="fn">greet</span>(<span class="str">"World"</span>))  <span class="cm"># Hello, World!</span>\n\n<span class="cm"># Default parameters</span>\n<span class="kw">def</span> <span class="fn">power</span>(base, exp=<span class="num">2</span>):\n    <span class="kw">return</span> base ** exp\n\n<span class="fn">print</span>(<span class="fn">power</span>(<span class="num">3</span>))     <span class="cm"># 9 (default exp=2)</span>\n<span class="fn">print</span>(<span class="fn">power</span>(<span class="num">2</span>, <span class="num">10</span>)) <span class="cm"># 1024</span>`, lang:'python' },
+          { h:'Lambda Functions', code:`<span class="cm"># Lambda: one-line anonymous function</span>\n<span class="kw">square</span> = <span class="kw">lambda</span> x: x**<span class="num">2</span>\n<span class="fn">print</span>(<span class="fn">square</span>(<span class="num">5</span>))  <span class="cm"># 25</span>\n\n<span class="cm"># Used with map/filter</span>\n<span class="kw">nums</span> = [<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>,<span class="num">5</span>]\n<span class="kw">evens</span> = <span class="fn">list</span>(<span class="fn">filter</span>(<span class="kw">lambda</span> x: x%<span class="num">2</span>==<span class="num">0</span>, nums))\n<span class="fn">print</span>(evens)  <span class="cm"># [2, 4]</span>`, lang:'python' },
+        ],
+        quiz:{ q:'What keyword defines a function in Python?', opts:['function','fn','def','func'], ans:2 }
+      },
+      collections: {
+        heading:'Lists & Dictionaries',
+        intro:'Python\'s built-in collections are incredibly powerful. Lists store ordered sequences, dictionaries store key-value pairs, sets store unique items, and tuples store immutable sequences.',
+        blocks:[
+          { h:'Lists', code:`<span class="kw">fruits</span> = [<span class="str">"apple"</span>, <span class="str">"banana"</span>, <span class="str">"cherry"</span>]\nfruits.<span class="fn">append</span>(<span class="str">"date"</span>)   <span class="cm"># add to end</span>\nfruits.<span class="fn">remove</span>(<span class="str">"banana"</span>)  <span class="cm"># remove item</span>\n<span class="fn">print</span>(fruits[<span class="num">0</span>])         <span class="cm"># apple (indexing)</span>\n<span class="fn">print</span>(fruits[-<span class="num">1</span>])        <span class="cm"># date (last item)</span>\n\n<span class="cm"># List comprehension</span>\n<span class="kw">squares</span> = [x**<span class="num">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num">10</span>)]`, lang:'python' },
+          { h:'Dictionaries', code:`<span class="kw">person</span> = {\n    <span class="str">"name"</span>: <span class="str">"Alice"</span>,\n    <span class="str">"age"</span>: <span class="num">30</span>,\n    <span class="str">"skills"</span>: [<span class="str">"Python"</span>, <span class="str">"SQL"</span>]\n}\n\n<span class="fn">print</span>(person[<span class="str">"name"</span>])   <span class="cm"># Alice</span>\nperson[<span class="str">"age"</span>] = <span class="num">31</span>      <span class="cm"># update</span>\n\n<span class="kw">for</span> key, val <span class="kw">in</span> person.<span class="fn">items</span>():\n    <span class="fn">print</span>(key, <span class="str">"->"</span>, val)`, lang:'python' },
+        ],
+        quiz:{ q:'How do you add an item to a Python list?', opts:['.push()','+ operator','.append()','.add()'], ans:2 }
+      },
+      oop: {
+        heading:'Object-Oriented Programming',
+        intro:'OOP organizes code into classes — blueprints for objects. Python supports full OOP: encapsulation, inheritance, polymorphism, and abstraction.',
+        blocks:[
+          { h:'Classes & Objects', code:`<span class="kw">class</span> <span class="tp">Animal</span>:\n    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="kw">self</span>, name, sound):\n        <span class="kw">self</span>.name = name\n        <span class="kw">self</span>.sound = sound\n\n    <span class="kw">def</span> <span class="fn">speak</span>(<span class="kw">self</span>):\n        <span class="kw">return</span> <span class="str">f"{self.name} says {self.sound}!"</span>\n\n<span class="kw">class</span> <span class="tp">Dog</span>(<span class="tp">Animal</span>):  <span class="cm"># inheritance</span>\n    <span class="kw">def</span> <span class="fn">fetch</span>(<span class="kw">self</span>):\n        <span class="kw">return</span> <span class="str">f"{self.name} fetches the ball!"</span>\n\n<span class="kw">dog</span> = <span class="tp">Dog</span>(<span class="str">"Rex"</span>, <span class="str">"Woof"</span>)\n<span class="fn">print</span>(dog.<span class="fn">speak</span>())   <span class="cm"># Rex says Woof!</span>\n<span class="fn">print</span>(dog.<span class="fn">fetch</span>())   <span class="cm"># Rex fetches the ball!</span>`, lang:'python' },
+        ],
+        quiz:{ q:'What is __init__ in Python classes?', opts:['A destructor','The main function','A constructor method','A static method'], ans:2 }
+      },
+      files: {
+        heading:'File I/O in Python',
+        intro:'Python makes file reading and writing easy with the built-in open() function and the "with" statement for safe resource management.',
+        blocks:[
+          { h:'Reading & Writing Files', code:`<span class="cm"># Write to a file</span>\n<span class="kw">with</span> <span class="fn">open</span>(<span class="str">"hello.txt"</span>, <span class="str">"w"</span>) <span class="kw">as</span> f:\n    f.<span class="fn">write</span>(<span class="str">"Hello, CodeVerse!\\n"</span>)\n    f.<span class="fn">write</span>(<span class="str">"Learning Python is fun!"</span>)\n\n<span class="cm"># Read from a file</span>\n<span class="kw">with</span> <span class="fn">open</span>(<span class="str">"hello.txt"</span>, <span class="str">"r"</span>) <span class="kw">as</span> f:\n    <span class="kw">content</span> = f.<span class="fn">read</span>()\n    <span class="fn">print</span>(content)\n\n<span class="cm"># Read line by line</span>\n<span class="kw">with</span> <span class="fn">open</span>(<span class="str">"hello.txt"</span>) <span class="kw">as</span> f:\n    <span class="kw">for</span> line <span class="kw">in</span> f:\n        <span class="fn">print</span>(line.<span class="fn">strip</span>())`, lang:'python' },
+        ],
+        quiz:{ q:'What mode opens a file for writing in Python?', opts:['"r"','"w"','"x"','"a"'], ans:1 }
+      },
+      errors: {
+        heading:'Error Handling in Python',
+        intro:'Errors (exceptions) are unavoidable. Python uses try/except/finally blocks to catch errors and respond gracefully instead of crashing.',
+        blocks:[
+          { h:'Try / Except', code:`<span class="kw">try</span>:\n    <span class="kw">result</span> = <span class="num">10</span> / <span class="num">0</span>  <span class="cm"># ZeroDivisionError</span>\n<span class="kw">except</span> <span class="tp">ZeroDivisionError</span>:\n    <span class="fn">print</span>(<span class="str">"Cannot divide by zero!"</span>)\n<span class="kw">except</span> <span class="tp">Exception</span> <span class="kw">as</span> e:\n    <span class="fn">print</span>(<span class="str">f"Error: {e}"</span>)\n<span class="kw">finally</span>:\n    <span class="fn">print</span>(<span class="str">"This always runs"</span>)\n\n<span class="cm"># Raise custom errors</span>\n<span class="kw">def</span> <span class="fn">divide</span>(a, b):\n    <span class="kw">if</span> b == <span class="num">0</span>:\n        <span class="kw">raise</span> <span class="tp">ValueError</span>(<span class="str">"b cannot be 0"</span>)\n    <span class="kw">return</span> a / b`, lang:'python' },
+        ],
+        quiz:{ q:'Which block in Python always executes, even if an exception occurs?', opts:['except','else','finally','catch'], ans:2 }
+      },
+    },
+    javascript: {
+      intro: {
+        heading:'Introduction to JavaScript',
+        intro:'JavaScript is the only programming language that runs natively in web browsers. Created by Brendan Eich in just 10 days in 1995, it has evolved into a full-stack language powering billions of web pages and server applications via Node.js.',
+        blocks:[
+          { h:'Where JavaScript Runs', p:'JavaScript runs in every browser (Chrome V8, Firefox SpiderMonkey, Safari JavaScriptCore) and on servers via Node.js. It is the only language that unifies front-end and back-end development.' },
+          { h:'Hello World', code:`<span class="cm">// Browser console</span>\n<span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Hello, World!"</span>);\n\n<span class="cm">// Alert in browser</span>\n<span class="fn">alert</span>(<span class="str">"Hello, World!"</span>);\n\n<span class="cm">// Variables in modern JS</span>\n<span class="kw">const</span> name = <span class="str">"CodeVerse"</span>;\n<span class="kw">let</span> count = <span class="num">0</span>;\n<span class="fn">console</span>.<span class="fn">log</span>(<span class="str">\`Welcome to \${name}\`</span>);`, lang:'javascript' },
+        ],
+        quiz:{ q:'Where does JavaScript code run in a web browser?', opts:['On the server','In the HTML','In the JavaScript Engine','In CSS'], ans:2 }
+      },
+      variables: {
+        heading:'Variables & Data Types',
+        intro:'JavaScript has 3 ways to declare variables: var (old, avoid), let (block-scoped, reassignable), and const (block-scoped, cannot be reassigned). Prefer const by default.',
+        blocks:[
+          { h:'let vs const vs var', code:`<span class="cm">// const — cannot be reassigned</span>\n<span class="kw">const</span> PI = <span class="num">3.14159</span>;\n<span class="kw">const</span> APP_NAME = <span class="str">"CodeVerse"</span>;\n\n<span class="cm">// let — can be reassigned</span>\n<span class="kw">let</span> score = <span class="num">0</span>;\nscore = <span class="num">100</span>;  <span class="cm">// OK</span>\n\n<span class="cm">// Data types</span>\n<span class="kw">const</span> num = <span class="num">42</span>;          <span class="cm">// Number</span>\n<span class="kw">const</span> str = <span class="str">"hello"</span>;     <span class="cm">// String</span>\n<span class="kw">const</span> bool = <span class="kw">true</span>;       <span class="cm">// Boolean</span>\n<span class="kw">const</span> nothing = <span class="kw">null</span>;    <span class="cm">// Null</span>\n<span class="kw">const</span> undef = <span class="kw">undefined</span>; <span class="cm">// Undefined</span>`, lang:'javascript' },
+        ],
+        quiz:{ q:'Which keyword declares a variable that cannot be reassigned?', opts:['let','var','static','const'], ans:3 }
+      },
+      functions: {
+        heading:'Functions & Scope',
+        intro:'Functions in JavaScript can be declared multiple ways. Understanding scope (where variables are accessible) is crucial for writing correct JavaScript code.',
+        blocks:[
+          { h:'Function Declaration vs Arrow', code:`<span class="cm">// Function declaration (hoisted)</span>\n<span class="kw">function</span> <span class="fn">add</span>(a, b) {\n    <span class="kw">return</span> a + b;\n}\n\n<span class="cm">// Arrow function (concise, no own 'this')</span>\n<span class="kw">const</span> <span class="fn">multiply</span> = (a, b) => a * b;\n\n<span class="cm">// Arrow with block body</span>\n<span class="kw">const</span> <span class="fn">greet</span> = (name) => {\n    <span class="kw">const</span> msg = <span class="str">\`Hello, \${name}!\`</span>;\n    <span class="kw">return</span> msg;\n};\n\n<span class="fn">console</span>.<span class="fn">log</span>(<span class="fn">add</span>(<span class="num">2</span>, <span class="num">3</span>));       <span class="cm">// 5</span>\n<span class="fn">console</span>.<span class="fn">log</span>(<span class="fn">multiply</span>(<span class="num">4</span>, <span class="num">5</span>));  <span class="cm">// 20</span>`, lang:'javascript' },
+        ],
+        quiz:{ q:'What is the short syntax for an arrow function returning immediately?', opts:['=> {}','=> return','=> value','=>> value'], ans:2 }
+      },
+      dom: {
+        heading:'DOM Manipulation',
+        intro:'The DOM (Document Object Model) is JavaScript\'s way of interacting with HTML. You can select, create, modify, and remove any element on the page.',
+        blocks:[
+          { h:'Selecting & Modifying Elements', code:`<span class="cm">// Select elements</span>\n<span class="kw">const</span> btn = document.<span class="fn">getElementById</span>(<span class="str">"myBtn"</span>);\n<span class="kw">const</span> items = document.<span class="fn">querySelectorAll</span>(<span class="str">".item"</span>);\n\n<span class="cm">// Modify content</span>\nbtn.textContent = <span class="str">"Click Me!"</span>;\nbtn.style.color = <span class="str">"blue"</span>;\nbtn.classList.<span class="fn">add</span>(<span class="str">"active"</span>);\n\n<span class="cm">// Event listeners</span>\nbtn.<span class="fn">addEventListener</span>(<span class="str">"click"</span>, () => {\n    <span class="fn">alert</span>(<span class="str">"Button clicked!"</span>);\n});\n\n<span class="cm">// Create new elements</span>\n<span class="kw">const</span> p = document.<span class="fn">createElement</span>(<span class="str">"p"</span>);\np.textContent = <span class="str">"New paragraph"</span>;\ndocument.body.<span class="fn">appendChild</span>(p);`, lang:'javascript' },
+        ],
+        quiz:{ q:'Which method selects a single element by its id?', opts:['querySelector','getElement','getElementById','findById'], ans:2 }
+      },
+      collections: {
+        heading:'Arrays & Objects',
+        intro:'Arrays and objects are the core data structures in JavaScript. Modern JS provides powerful methods like map, filter, reduce, and spread/rest operators.',
+        blocks:[
+          { h:'Array Methods', code:`<span class="kw">const</span> nums = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>];\n\n<span class="cm">// map — transform each item</span>\n<span class="kw">const</span> doubled = nums.<span class="fn">map</span>(n => n * <span class="num">2</span>);\n\n<span class="cm">// filter — keep matching items</span>\n<span class="kw">const</span> evens = nums.<span class="fn">filter</span>(n => n % <span class="num">2</span> === <span class="num">0</span>);\n\n<span class="cm">// reduce — accumulate to one value</span>\n<span class="kw">const</span> sum = nums.<span class="fn">reduce</span>((acc, n) => acc + n, <span class="num">0</span>);\n\n<span class="fn">console</span>.<span class="fn">log</span>(doubled); <span class="cm">// [2,4,6,8,10]</span>\n<span class="fn">console</span>.<span class="fn">log</span>(evens);   <span class="cm">// [2,4]</span>\n<span class="fn">console</span>.<span class="fn">log</span>(sum);     <span class="cm">// 15</span>`, lang:'javascript' },
+        ],
+        quiz:{ q:'Which array method returns a new array of transformed items?', opts:['filter','reduce','forEach','map'], ans:3 }
+      },
+      async: {
+        heading:'Async JavaScript & Promises',
+        intro:'JavaScript is single-threaded but handles async operations (API calls, timers, file reads) with the event loop, Promises, and async/await syntax.',
+        blocks:[
+          { h:'Async / Await', code:`<span class="cm">// Async function — always returns a Promise</span>\n<span class="kw">async function</span> <span class="fn">fetchUser</span>(id) {\n    <span class="kw">try</span> {\n        <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">\`/api/users/\${id}\`</span>);\n        <span class="kw">const</span> user = <span class="kw">await</span> res.<span class="fn">json</span>();\n        <span class="kw">return</span> user;\n    } <span class="kw">catch</span> (err) {\n        <span class="fn">console</span>.<span class="fn">error</span>(<span class="str">"Failed:"</span>, err);\n    }\n}\n\n<span class="cm">// Call it</span>\n<span class="fn">fetchUser</span>(<span class="num">1</span>).<span class="fn">then</span>(user => <span class="fn">console</span>.<span class="fn">log</span>(user));`, lang:'javascript' },
+        ],
+        quiz:{ q:'What does an async function always return?', opts:['undefined','A string','A Promise','An Object'], ans:2 }
+      },
+      es6: {
+        heading:'ES6+ Modern Features',
+        intro:'ES6 (2015) and later editions brought transformative features to JavaScript: destructuring, spread, template literals, modules, optional chaining, and nullish coalescing.',
+        blocks:[
+          { h:'Key ES6+ Features', code:`<span class="cm">// Destructuring</span>\n<span class="kw">const</span> { name, age } = { name: <span class="str">"Alice"</span>, age: <span class="num">30</span> };\n\n<span class="cm">// Spread operator</span>\n<span class="kw">const</span> a = [<span class="num">1</span>, <span class="num">2</span>];\n<span class="kw">const</span> b = [<span class="num">3</span>, <span class="num">4</span>];\n<span class="kw">const</span> c = [...a, ...b];  <span class="cm">// [1,2,3,4]</span>\n\n<span class="cm">// Optional chaining (?.) </span>\n<span class="kw">const</span> city = user?.address?.city;\n\n<span class="cm">// Nullish coalescing (??)</span>\n<span class="kw">const</span> greeting = user?.name ?? <span class="str">"Guest"</span>;\n\n<span class="cm">// Template literals</span>\n<span class="kw">const</span> msg = <span class="str">\`Hello \${name}, you are \${age}\`</span>;`, lang:'javascript' },
+        ],
+        quiz:{ q:'What does the spread operator (...) do to an array?', opts:['Reverses it','Sorts it','Expands its elements','Flattens nested arrays'], ans:2 }
+      },
+      errors: {
+        heading:'Error Handling in JavaScript',
+        intro:'JavaScript uses try/catch/finally for synchronous error handling, and .catch() or try/catch with async/await for asynchronous errors.',
+        blocks:[
+          { h:'Try / Catch', code:`<span class="kw">try</span> {\n    <span class="kw">const</span> data = <span class="fn">JSON</span>.<span class="fn">parse</span>(<span class="str">"invalid json {"</span>);\n} <span class="kw">catch</span> (err) {\n    <span class="fn">console</span>.<span class="fn">error</span>(<span class="str">"Parse error:"</span>, err.message);\n} <span class="kw">finally</span> {\n    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Always runs"</span>);\n}\n\n<span class="cm">// Custom Error</span>\n<span class="kw">class</span> <span class="tp">ValidationError</span> <span class="kw">extends</span> <span class="tp">Error</span> {\n    <span class="fn">constructor</span>(msg) {\n        <span class="kw">super</span>(msg);\n        <span class="kw">this</span>.name = <span class="str">"ValidationError"</span>;\n    }\n}`, lang:'javascript' },
+        ],
+        quiz:{ q:'Which keyword is used to throw an error manually in JavaScript?', opts:['error','raise','throw','reject'], ans:2 }
+      },
+    },
+  };
+
+  // Generic lesson for languages without specific content
+  const generic = buildGenericLesson(lang, topic);
+  if (LESSONS[lang] && LESSONS[lang][topic]) return LESSONS[lang][topic];
+  return generic;
+}
+
+function buildGenericLesson(lang, topic) {
+  const topicMap = {
+    intro: { heading:`Introduction to ${lang.toUpperCase()}`, intro:`Welcome to ${lang.toUpperCase()}! In this lesson you'll learn the fundamentals of the language, its history, use cases, and how to write your first program.`, blocks:[{ h:'Getting Started', p:`${lang.toUpperCase()} is a powerful programming language with a rich ecosystem. Let's start from the very beginning and build your knowledge step by step.` },{ h:'First Steps', code:`<span class="cm">// Your first ${lang} program</span>\n<span class="fn">print</span>(<span class="str">"Hello, World!"</span>)`, lang }], quiz:{ q:`What is ${lang.toUpperCase()} primarily used for?`, opts:['Web development','Various applications','Databases only','Game engines only'], ans:1 }},
+    variables: { heading:'Variables & Types', intro:'Variables store data that your program can use and manipulate. Every programming language has a way to declare and use variables.', blocks:[{ h:'Declaring Variables', p:'In this language, variables are declared with a simple syntax. Each variable has a name, a type (explicit or inferred), and a value.' },{ h:'Example', code:`<span class="cm">// Variable examples</span>\n<span class="kw">let</span> x = <span class="num">42</span>\n<span class="kw">let</span> name = <span class="str">"Hello"</span>\n<span class="kw">let</span> active = <span class="kw">true</span>`, lang }], quiz:{ q:'What is a variable?', opts:['A fixed constant','A stored data value','A function','A loop'], ans:1 }},
+    oop: { heading:'Object-Oriented Programming', intro:'OOP organizes code into classes and objects, making it easier to model real-world concepts in code.', blocks:[{ h:'Classes', p:'A class is a blueprint for creating objects. It defines properties (data) and methods (behavior) that each object will have.' },{ h:'Example Class', code:`<span class="kw">class</span> <span class="tp">Animal</span> {\n    <span class="fn">constructor</span>(name) { <span class="kw">this</span>.name = name; }\n    <span class="fn">speak</span>() { <span class="kw">return</span> <span class="kw">this</span>.name + <span class="str">" speaks!"</span>; }\n}`, lang }], quiz:{ q:'What is a class?', opts:['A variable type','A blueprint for objects','A type of loop','A database'], ans:1 }},
+  };
+  return topicMap[topic] || topicMap.intro;
+}
+
+// State
+let currentLang = null;
+let currentLesson = 0;
+
+// ── Render Language Cards ──
+function renderCards(filter='all') {
+  const grid = document.getElementById('lang-grid');
+  const langs = filter === 'all' ? LANGUAGES : LANGUAGES.filter(l => l.cat === filter);
+  grid.innerHTML = langs.map((l,i) => `
+    <div class="lang-card" style="--card-accent:${l.color};--card-glow:${l.glow};animation-delay:${i*0.04}s" onclick="openLang('${l.id}')">
+      <div class="lang-icon" style="background:${l.glow}">${l.icon}</div>
+      <div class="lang-name">${l.name}</div>
+      <div class="lang-desc">${l.desc}</div>
+      <div class="lang-tags">${l.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      <div class="lang-meta">
+        <div class="difficulty">${[1,2,3,4,5].map(n=>`<div class="dot${n<=l.difficulty?' fill':''}"></div>`).join('')}</div>
+        <span class="lessons-count">${l.lessons} lessons</span>
+      </div>
+      <button class="start-btn">Start Learning →</button>
+    </div>
+  `).join('');
+}
+
+function filterLangs(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCards(cat);
+}
+
+// ── Open Language Modal ──
+function openLang(id) {
+  currentLang = LANGUAGES.find(l=>l.id===id);
+  currentLesson = 0;
+  renderModal();
+  document.getElementById('lesson-modal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal() {
+  document.getElementById('lesson-modal').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+function renderModal() {
+  const l = currentLang;
+  document.getElementById('modal-icon').textContent = l.icon;
+  document.getElementById('modal-icon').style.background = l.glow;
+  document.getElementById('modal-lang-name').textContent = l.name;
+  document.getElementById('modal-lang-sub').textContent = l.sub;
+  renderSidebar();
+  renderLessonContent();
+  updateProgress();
+}
+
+function renderSidebar() {
+  const l = currentLang;
+  document.getElementById('modal-sidebar').innerHTML = `
+    <div class="sidebar-section">
+      <div class="sidebar-label">Course Lessons</div>
+      ${l.curriculum.map((c,i)=>`
+        <div class="lesson-item${i===currentLesson?' active':''}" onclick="goToLesson(${i})">
+          <div class="lesson-num">${String(i+1).padStart(2,'0')}</div>
+          <div class="lesson-title-sm">${c.title}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderLessonContent() {
+  const l = currentLang;
+  const lesson = l.curriculum[currentLesson].content;
+  const mc = document.getElementById('modal-content');
+
+  let html = `
+    <div class="lesson-heading">${lesson.heading}</div>
+    <div class="lesson-intro">${lesson.intro}</div>
+  `;
+
+  lesson.blocks.forEach(b => {
+    html += `<div class="content-block">`;
+    if(b.h) html += `<h3>${b.h}</h3>`;
+    if(b.p) html += `<p>${b.p}</p>`;
+    if(b.code) html += `
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang-tag">${b.lang || l.id}</span>
+          <button class="copy-btn" onclick="copyCode(this)">⎘ Copy</button>
+        </div>
+        <div class="code-content">${b.code}</div>
+      </div>
+    `;
+    html += `</div>`;
+  });
+
+  if(lesson.quiz) {
+    html += `
+      <div class="quiz-box">
+        <div class="quiz-title">Quick Quiz</div>
+        <div class="quiz-q">${lesson.quiz.q}</div>
+        <div class="quiz-options">
+          ${lesson.quiz.opts.map((o,i)=>`
+            <button class="quiz-opt" onclick="checkAnswer(this,${i},${lesson.quiz.ans})">${o}</button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  html += `
+    <div class="nav-row">
+      ${currentLesson > 0 ? `<button class="nav-lesson-btn" onclick="goToLesson(${currentLesson-1})">← Previous</button>` : '<div></div>'}
+      ${currentLesson < l.curriculum.length-1
+        ? `<button class="nav-lesson-btn primary" onclick="goToLesson(${currentLesson+1})">Next Lesson →</button>`
+        : `<button class="nav-lesson-btn primary" style="background:var(--green);border-color:var(--green)" onclick="completeCourse()">🎉 Complete Course!</button>`
+      }
+    </div>
+  `;
+
+  mc.innerHTML = html;
+  mc.scrollTop = 0;
+}
+
+function updateProgress() {
+  const l = currentLang;
+  const pct = Math.round(((currentLesson+1)/l.curriculum.length)*100);
+  document.getElementById('progress-fill').style.width = pct+'%';
+  document.getElementById('progress-text').textContent = `Lesson ${currentLesson+1} of ${l.curriculum.length} · ${pct}% complete`;
+}
+
+function goToLesson(idx) {
+  currentLesson = idx;
+  renderSidebar();
+  renderLessonContent();
+  updateProgress();
+}
+
+function checkAnswer(btn, chosen, correct) {
+  const opts = btn.parentElement.querySelectorAll('.quiz-opt');
+  opts.forEach(o => o.disabled = true);
+  if(chosen === correct) { btn.classList.add('correct'); showToast('✓ Correct!'); }
+  else { btn.classList.add('wrong'); opts[correct].classList.add('correct'); showToast('✗ Wrong. Study the lesson again!'); }
+}
+
+function completeCourse() {
+  showToast('🎉 Course Complete! Well done!');
+  closeModal();
+}
+
+function copyCode(btn) {
+  const text = btn.closest('.code-block').querySelector('.code-content').innerText;
+  navigator.clipboard?.writeText(text);
+  const orig = btn.textContent;
+  btn.textContent = '✓ Copied!';
+  setTimeout(()=>btn.textContent=orig, 2000);
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 2500);
+}
+
+// ── Scroll helpers ──
+function scrollToLangs() { document.getElementById('languages').scrollIntoView({behavior:'smooth'}); }
+function scrollToFeatures() { document.getElementById('features').scrollIntoView({behavior:'smooth'}); }
+
+// Close modal on backdrop click
+document.getElementById('lesson-modal').addEventListener('click', function(e) {
+  if(e.target === this) closeModal();
+});
+
+// Escape key
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+
+// Init
+renderCards();
+</script>
+</body>
+</html>
